@@ -154,7 +154,7 @@ let S;try{S=JSON.parse(localStorage.getItem('coverapp_en'))}catch(e){}
 if(!S||!S.lines)S=structuredClone(DEF);
 for(const k in DEF)if(S[k]===undefined)S[k]=structuredClone(DEF[k]);
 for(const f of['h','v'])S.F[f]={...fdef(),...S.F[f]};
-let img=null,logoImg=null,topImg=null,mode='img';
+let img=null,imgId=0,logoImg=null,topImg=null,mode='img';
 function shrink(im,max){const r=Math.min(1,max/Math.max(im.width,im.height));if(r===1)return im;const c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}
 function keepLogos(){try{const o={};for(const[k,v]of[['top',topImg],['bot',logoImg]])if(v){const c=shrink(v,700);o[k]=c.toDataURL?c.toDataURL('image/png'):null}localStorage.setItem('coverapp_logos',JSON.stringify(o))}catch(e){}}
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
@@ -210,7 +210,7 @@ function fillGap(x,y,dw,dh,W,H){
 }
 let fc=null,fkey='';
 function feathered(dw,dh){
- const w=Math.round(dw),h=Math.round(dh),key=w+'x'+h+img.src.length;if(fc&&fkey===key)return fc;
+ const w=Math.round(dw),h=Math.round(dh),key=w+'x'+h+'_'+imgId;if(fc&&fkey===key)return fc;
  fc=document.createElement('canvas');fc.width=w;fc.height=h;const c=fc.getContext('2d');c.drawImage(img,0,0,w,h);c.globalCompositeOperation='destination-out';
  const f=Math.min(w,h)*.09;
  for(const [x0,y0,x1,y1,rx,ry,rw,rh] of [[0,0,f,0,0,0,f,h],[w,0,w-f,0,w-f,0,f,h],[0,0,0,f,0,0,w,f],[0,h,0,h-f,0,h-f,w,f]]){
@@ -301,7 +301,7 @@ $('resetBg').onclick=()=>{Object.assign(S.F[S.fmt],{bx:0,by:0,bz:1});sync();req(
 $('resetTxt').onclick=()=>{Object.assign(S.F[S.fmt],{ox:0,oy:0,bwk:1});sync();req()};
 $('resetAll').onclick=()=>{S=structuredClone(DEF);img=null;logoImg=null;topImg=null;keepLogos();renderLines();sync();req();toast('Reset done')};
 function loadImg(file,cb){if(!file)return;const u=URL.createObjectURL(file),im=new Image();im.onload=()=>cb(im);im.onerror=()=>toast('Could not open the image');im.src=u}
-$('bgFile').onchange=e=>loadImg(e.target.files[0],im=>{img=shrink(im,2600);fc=null;S.F.h=Object.assign(S.F.h,{bx:0,by:0,bz:1});S.F.v=Object.assign(S.F.v,{bx:0,by:0,bz:1});sync();req()});
+$('bgFile').onchange=e=>loadImg(e.target.files[0],im=>{img=shrink(im,2600);imgId++;fc=null;S.F.h=Object.assign(S.F.h,{bx:0,by:0,bz:1});S.F.v=Object.assign(S.F.v,{bx:0,by:0,bz:1});sync();req()});
 $('logoFile').onchange=e=>loadImg(e.target.files[0],im=>{logoImg=im;S.logoOn=true;keepLogos();sync();req()});
 $('logoClr').onclick=()=>{logoImg=null;$('logoFile').value='';keepLogos();req()};
 $('topFile').onchange=e=>loadImg(e.target.files[0],im=>{topImg=im;S.topOn=true;keepLogos();sync();req()});
