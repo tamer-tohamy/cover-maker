@@ -71,7 +71,7 @@ small.note{color:var(--mute);font-size:13px}
 <section class="mon h" id="mon">
   <div class="bar">
     <div class="seg" id="fmt"><button data-f="h" class="on">16:9 يوتيوب</button><button data-f="v">9:16 ريلز</button></div>
-    <div class="seg" id="mode"><button data-m="img" class="on">تحريك الصورة</button><button data-m="txt">تحريك النص</button></div>
+    <div class="seg" id="mode"><button data-m="img" class="on">تحريك الصورة</button><button data-m="txt">تحريك النص</button><button data-m="logo">تحريك الشعار</button></div>
   </div>
   <div class="stage"><canvas id="cv" width="1920" height="1080"></canvas></div>
   <p class="hint" id="hint">اسحب بإصبعك لتحريك الصورة، واستخدم إصبعين للتكبير والتصغير</p>
@@ -127,6 +127,10 @@ small.note{color:var(--mute);font-size:13px}
     <label class="f"><b>الشعار، السطر الأول</b><input type="text" data-k="logo1"></label>
     <label class="f"><b>الشعار، السطر الثاني</b><input type="text" data-k="logo2"></label>
   </div>
+  <label class="f"><b>حجم الشعار السفلي</b><input type="range" min="0.4" max="2.5" step="0.01" data-k="lgS"></label>
+  <label class="f"><b>تحريك الشعار أفقيًا</b><input type="range" min="-1600" max="300" step="1" data-fk="lx"></label>
+  <label class="f"><b>تحريك الشعار رأسيًا</b><input type="range" min="-1600" max="400" step="1" data-fk="ly"></label>
+  <button class="btn" id="resetLogo">إعادة الشعار لمكانه</button>
   <div class="row"><label class="btn file">رفع شعار كصورة PNG<input type="file" accept="image/*" id="logoFile"></label><button class="btn" id="logoClr">الرجوع للشعار النصي</button></div>
   <label class="f"><b>جهة النص في 16:9</b><select data-fk="side"><option value="r">يمين الصورة</option><option value="l">يسار الصورة</option></select></label>
   <label class="f"><b>تحريك النص أفقيًا</b><input type="range" min="-600" max="600" step="1" data-fk="ox"></label>
@@ -144,9 +148,9 @@ const FONTS=[['Anton',400],['Bebas Neue',400],['Montserrat',800],['Montserrat',6
 const fontLabel=i=>FONTS[i][0]+' '+FONTS[i][1];
 const STY={red:'شريط أحمر',box:'مستطيل أحمر',dark:'ظل غامق',none:'بدون'};
 const GEO={h:{W:1920,H:1080,bx:853,bw:945,cy:548},v:{W:1080,H:1920,bx:142,bw:848,bottom:1508}};
-const fdef=()=>({bx:0,by:0,bz:1,ox:0,oy:0,side:'r',bwk:1});
+const fdef=()=>({bx:0,by:0,bz:1,ox:0,oy:0,side:'r',bwk:1,lx:0,ly:0});
 const DEF={fmt:'h',lines:[{t:'HOW MANY',st:'red',sz:200,fill:true},{t:'INTELLIGENCE OPPORTUNITIES',st:'dark',sz:90,fill:true},{t:'ARE LOST IN A SEA OF DATA?',st:'dark',sz:90,fill:true}],
- tFont:0,align:'center',name:'LT. GEN. KAREN GIBSON',sub:'FORMER HEAD OF INTELLIGENCE\nCENTRAL COMMAND, USA',nFont:5,nSize:44,nSp:0.22,nBox:true,nAlign:'center',qDir:'ltr',
+ tFont:0,align:'center',name:'LT. GEN. KAREN GIBSON',sub:'FORMER HEAD OF INTELLIGENCE\nCENTRAL COMMAND, USA',nFont:5,nSize:44,nSp:0.22,nBox:true,nAlign:'center',lgS:1,qDir:'ltr',
  quotes:false,logoOn:true,logo1:'TRENDING',logo2:'ECHOES',dark:12,grad:30,flip:false,fill:'blur',feather:true,topOn:true,topPos:'l',topH:110,topY:50,topOp:1,F:{h:fdef(),v:fdef()}};
 const PRE={
  bold:{tFont:0,align:'center',nFont:5,nSp:0.22,quotes:false,st:['red','dark','dark','dark'],fill:true},
@@ -272,8 +276,9 @@ function draw(){
  if(S.logoOn){
   const right=f==='h'?Math.max(Lr.bx+Lr.bw,W-260)+20:Lr.bx+Lr.bw-4;
   let ty=f==='h'?Math.max(860,end+40):end+50;
-  if(logoImg){const lh=f==='h'?110:120,lw=logoImg.width*lh/logoImg.height;ty=Math.min(ty,H-lh-20);ctx.drawImage(logoImg,right-lw,ty,lw,lh)}
-  else{ty=Math.min(ty,H-130);ctx.fillStyle='rgba(225,225,225,.93)';ctx.font='500 40px Montserrat';drawT(S.logo1,right,ty+36,13,'right');ctx.font='700 82px Montserrat';drawT(S.logo2,right,ty+112,0,'right')}
+  const sc=S.lgS||1,lx=F.lx||0,ly=F.ly||0;
+  if(logoImg){const lh=(f==='h'?110:120)*sc,lw=logoImg.width*lh/logoImg.height;ty=Math.min(ty,H-lh-20);ctx.drawImage(logoImg,right-lw+lx,ty+ly,lw,lh)}
+  else{ty=Math.min(ty,H-130*sc);const rx=right+lx,y0=ty+ly;ctx.fillStyle='rgba(225,225,225,.93)';ctx.font=`500 ${40*sc}px Montserrat`;drawT(S.logo1,rx,y0+36*sc,13*sc,'right');ctx.font=`700 ${82*sc}px Montserrat`;drawT(S.logo2,rx,y0+112*sc,0,'right')}
  }
  if(topImg&&S.topOn){const th=S.topH,tw=topImg.width*th/topImg.height,m=f==='h'?70:60;
   const tx=S.topPos==='l'?m:S.topPos==='r'?W-m-tw:(W-tw)/2;ctx.globalAlpha=S.topOp;ctx.drawImage(topImg,tx,S.topY,tw,th);ctx.globalAlpha=1}
@@ -303,8 +308,9 @@ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PRE[b.da
  S.lines.forEach((L,i)=>{L.st=p.st[Math.min(i,3)];L.fill=p.fill;if(p.sz)L.sz=p.sz[Math.min(i,3)]});renderLines();sync();req()});
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.t))};
 $('fmt').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.fmt=b.dataset.f;sync();req()};
-$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$('mode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('hint').textContent=mode==='img'?'اسحب بإصبعك لتحريك الصورة، واستخدم إصبعين للتكبير والتصغير':'اسحب بإصبعك لتحريك العنوان والاسم معًا'};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$('mode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('hint').textContent=mode==='img'?'اسحب بإصبعك لتحريك الصورة، واستخدم إصبعين للتكبير والتصغير':mode==='logo'?'اسحب بإصبعك لتحريك الشعار السفلي':'اسحب بإصبعك لتحريك العنوان والاسم معًا'};
 $('resetBg').onclick=()=>{Object.assign(S.F[S.fmt],{bx:0,by:0,bz:1});sync();req()};
+$('resetLogo').onclick=()=>{Object.assign(S.F[S.fmt],{lx:0,ly:0});S.lgS=1;sync();req()};
 $('resetTxt').onclick=()=>{Object.assign(S.F[S.fmt],{ox:0,oy:0,bwk:1});sync();req()};
 $('resetAll').onclick=()=>{S=structuredClone(DEF);img=null;logoImg=null;topImg=null;keepLogos();renderLines();sync();req();toast('تمت إعادة الضبط')};
 function loadImg(file,cb){if(!file)return;const u=URL.createObjectURL(file),im=new Image();im.onload=()=>cb(im);im.onerror=()=>toast('تعذر فتح الصورة');im.src=u}
@@ -320,7 +326,7 @@ const P=new Map();let pinch0=0,z0=1;
 const k=()=>cv.width/cv.getBoundingClientRect().width;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){const[a,b]=[...P.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);z0=S.F[S.fmt].bz}});
 cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const F=S.F[S.fmt];
- if(P.size===1){const dx=(e.clientX-p.x)*k(),dy=(e.clientY-p.y)*k();if(mode==='img'){F.bx+=S.flip?-dx:dx;F.by+=dy}else{F.ox+=dx;F.oy+=dy}}
+ if(P.size===1){const dx=(e.clientX-p.x)*k(),dy=(e.clientY-p.y)*k();if(mode==='img'){F.bx+=S.flip?-dx:dx;F.by+=dy}else if(mode==='logo'){F.lx+=dx;F.ly+=dy}else{F.ox+=dx;F.oy+=dy}}
  p.x=e.clientX;p.y=e.clientY;
  if(P.size===2&&mode==='img'){const[a,b]=[...P.values()];F.bz=Math.min(4,Math.max(.2,z0*Math.hypot(a.x-b.x,a.y-b.y)/pinch0))}
  req()});
