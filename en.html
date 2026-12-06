@@ -155,7 +155,8 @@ if(!S||!S.lines)S=structuredClone(DEF);
 for(const k in DEF)if(S[k]===undefined)S[k]=structuredClone(DEF[k]);
 for(const f of['h','v'])S.F[f]={...fdef(),...S.F[f]};
 let img=null,imgId=0,logoImg=null,topImg=null,mode='img';
-function shrink(im,max){const r=Math.min(1,max/Math.max(im.width,im.height));if(r===1)return im;const c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}
+function shrink(im,max){const r=Math.min(1,max/Math.max(im.width,im.height));if(r===1)return im;let src=im,w=im.width,h=im.height;const tw=Math.round(w*r),th=Math.round(h*r);
+ while(true){const nw=Math.max(tw,Math.round(w/2)),nh=Math.max(th,Math.round(h/2));const c=document.createElement('canvas');c.width=nw;c.height=nh;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(src,0,0,nw,nh);src=c;w=nw;h=nh;if(nw===tw)return c}}
 function keepLogos(){try{const o={};for(const[k,v]of[['top',topImg],['bot',logoImg]])if(v){const c=shrink(v,700);o[k]=c.toDataURL?c.toDataURL('image/png'):null}localStorage.setItem('coverapp_logos',JSON.stringify(o))}catch(e){}}
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
 const isAr=t=>/[؀-ۿ]/.test(t);
@@ -220,7 +221,7 @@ function feathered(dw,dh){
 function draw(){
  const f=S.fmt,g=GEO[f],F=S.F[f];
  if(cv.width!==g.W||cv.height!==g.H){cv.width=g.W;cv.height=g.H}
- const W=g.W,H=g.H;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
+ const W=g.W,H=g.H;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  if(img){
   const s=Math.max(W/img.width,H/img.height)*F.bz,dw=img.width*s,dh=img.height*s;
   const x=(W-dw)/2+(S.flip?-F.bx:F.bx),y=(H-dh)/2+F.by,gap=x>.5||y>.5||x+dw<W-.5||y+dh<H-.5;
@@ -301,7 +302,7 @@ $('resetBg').onclick=()=>{Object.assign(S.F[S.fmt],{bx:0,by:0,bz:1});sync();req(
 $('resetTxt').onclick=()=>{Object.assign(S.F[S.fmt],{ox:0,oy:0,bwk:1});sync();req()};
 $('resetAll').onclick=()=>{S=structuredClone(DEF);img=null;logoImg=null;topImg=null;keepLogos();renderLines();sync();req();toast('Reset done')};
 function loadImg(file,cb){if(!file)return;const u=URL.createObjectURL(file),im=new Image();im.onload=()=>cb(im);im.onerror=()=>toast('Could not open the image');im.src=u}
-$('bgFile').onchange=e=>loadImg(e.target.files[0],im=>{img=shrink(im,2600);imgId++;fc=null;S.F.h=Object.assign(S.F.h,{bx:0,by:0,bz:1});S.F.v=Object.assign(S.F.v,{bx:0,by:0,bz:1});sync();req()});
+$('bgFile').onchange=e=>loadImg(e.target.files[0],im=>{img=shrink(im,3200);imgId++;fc=null;S.F.h=Object.assign(S.F.h,{bx:0,by:0,bz:1});S.F.v=Object.assign(S.F.v,{bx:0,by:0,bz:1});sync();req()});
 $('logoFile').onchange=e=>loadImg(e.target.files[0],im=>{logoImg=im;S.logoOn=true;keepLogos();sync();req()});
 $('logoClr').onclick=()=>{logoImg=null;$('logoFile').value='';keepLogos();req()};
 $('topFile').onchange=e=>loadImg(e.target.files[0],im=>{topImg=im;S.topOn=true;keepLogos();sync();req()});
