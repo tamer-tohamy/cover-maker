@@ -109,10 +109,12 @@ small.note{color:var(--mute);font-size:13px}
     <label class="f"><b>حجم الاسم</b><input type="range" min="24" max="110" step="1" data-k="nSize"></label>
   </div>
   <label class="f"><b>تباعد الحروف</b><input type="range" min="0" max="0.4" step="0.01" data-k="nSp"></label>
+  <label class="f"><b>محاذاة الاسم</b><select data-k="nAlign"><option value="center">وسط</option><option value="left">يسار</option><option value="right">يمين</option></select></label>
   <label class="chk"><input type="checkbox" data-k="nBox">إظهار مستطيل الاسم</label>
 </section>
 <section class="pane" id="p-more">
   <label class="chk"><input type="checkbox" data-k="quotes">علامات الاقتباس “ ”</label>
+  <label class="f"><b>اتجاه علامات الاقتباس</b><select data-k="qDir"><option value="ltr">“ أعلى اليسار، ” أسفل اليمين (إنجليزي)</option><option value="rtl">” أعلى اليمين، “ أسفل اليسار (عربي)</option></select></label>
   <div class="ln"><b>لوجو في الأعلى</b>
   <div class="row"><label class="btn pri file">رفع لوجو<input type="file" accept="image/*" id="topFile"></label><button class="btn" id="topClr">حذف اللوجو</button></div>
   <label class="chk"><input type="checkbox" data-k="topOn">إظهار اللوجو العلوي</label>
@@ -144,7 +146,7 @@ const STY={red:'شريط أحمر',box:'مستطيل أحمر',dark:'ظل غام
 const GEO={h:{W:1920,H:1080,bx:853,bw:945,cy:548},v:{W:1080,H:1920,bx:142,bw:848,bottom:1508}};
 const fdef=()=>({bx:0,by:0,bz:1,ox:0,oy:0,side:'r',bwk:1});
 const DEF={fmt:'h',lines:[{t:'HOW MANY',st:'red',sz:200,fill:true},{t:'INTELLIGENCE OPPORTUNITIES',st:'dark',sz:90,fill:true},{t:'ARE LOST IN A SEA OF DATA?',st:'dark',sz:90,fill:true}],
- tFont:0,align:'center',name:'LT. GEN. KAREN GIBSON',sub:'FORMER HEAD OF INTELLIGENCE\nCENTRAL COMMAND, USA',nFont:5,nSize:44,nSp:0.22,nBox:true,
+ tFont:0,align:'center',name:'LT. GEN. KAREN GIBSON',sub:'FORMER HEAD OF INTELLIGENCE\nCENTRAL COMMAND, USA',nFont:5,nSize:44,nSp:0.22,nBox:true,nAlign:'center',qDir:'ltr',
  quotes:false,logoOn:true,logo1:'TRENDING',logo2:'ECHOES',dark:12,grad:30,flip:false,fill:'blur',feather:true,topOn:true,topPos:'l',topH:110,topY:50,topOp:1,F:{h:fdef(),v:fdef()}};
 const PRE={
  bold:{tFont:0,align:'center',nFont:5,nSp:0.22,quotes:false,st:['red','dark','dark','dark'],fill:true},
@@ -247,20 +249,24 @@ function draw(){
  }
  ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=14;ctx.shadowOffsetY=5;ctx.fillStyle='#fff';
  Lr.items.forEach((it,i)=>{ctx.font=fstr(S.tFont,it.sz);let x=ax;
-  if(i===0&&S.quotes&&S.align!=='right'){const qw=(S.fmt==='h'?190:230)*.62,w=textW(it.t,0);x=S.align==='center'?Math.max(ax,Lr.bx+qw+w/2):Math.max(ax,Lr.bx+qw)}
+  if(i===0&&S.quotes){const qw=(S.fmt==='h'?190:230)*.62,w=textW(it.t,0);
+   if(S.qDir!=='rtl'&&S.align!=='right')x=S.align==='center'?Math.max(ax,Lr.bx+qw+w/2):Math.max(ax,Lr.bx+qw);
+   if(S.qDir==='rtl'&&S.align!=='left')x=S.align==='center'?Math.min(ax,Lr.bx+Lr.bw-qw-w/2):Math.min(ax,Lr.bx+Lr.bw-qw)}
   drawT(it.t,x,o+it.base,0,S.align)});
  ctx.restore();
  const nb=o+Lr.nameTop;
  if(Lr.nh){
   if(S.nBox){ctx.fillStyle='#925159';ctx.fillRect(Lr.bx,nb,Lr.bw,Lr.nh)}
-  const nx=Lr.bx+Lr.bw/2-(S.quotes?Lr.bw*.09:0);ctx.fillStyle='#fff';
+  const qs=S.quotes?Lr.bw*.18:0,rt=S.qDir==='rtl',na=S.nAlign||'center',np=Lr.bw*.05;
+  const nx=na==='left'?Lr.bx+np+(rt?qs:0):na==='right'?Lr.bx+Lr.bw-np-(rt?0:qs):Lr.bx+Lr.bw/2+(S.quotes?(rt?1:-1)*Lr.bw*.09:0);ctx.fillStyle='#fff';
   ctx.save();if(!S.nBox){ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=10}
-  for(const r of Lr.nl){ctx.font=fstr(S.nFont,r.s);drawT(r.t,nx,o+r.base,r.s*S.nSp,'center')}ctx.restore();
+  for(const r of Lr.nl){ctx.font=fstr(S.nFont,r.s);drawT(r.t,nx,o+r.base,r.s*S.nSp,na)}ctx.restore();
  }
  if(S.quotes&&Lr.items.length){
   const q=f==='h'?190:230;ctx.font=`900 ${q}px Montserrat`;ctx.fillStyle='#dcdcdc';ctx.direction='ltr';
-  const f0=Lr.items[0];ctx.textAlign='left';ctx.fillText('“',Lr.bx-q*.02,o+f0.T+q*.62);
-  ctx.textAlign='right';ctx.fillText('”',Lr.bx+Lr.bw+q*.05,o+Lr.nameTop+Lr.nh+q*.45);
+  const f0=Lr.items[0],ty=o+f0.T+q*.62,by=o+Lr.nameTop+Lr.nh+q*.45;
+  if(S.qDir==='rtl'){ctx.textAlign='right';ctx.fillText('”',Lr.bx+Lr.bw+q*.02,ty);ctx.textAlign='left';ctx.fillText('“',Lr.bx-q*.05,by)}
+  else{ctx.textAlign='left';ctx.fillText('“',Lr.bx-q*.02,ty);ctx.textAlign='right';ctx.fillText('”',Lr.bx+Lr.bw+q*.05,by)}
  }
  const end=o+Lr.total;
  if(S.logoOn){
