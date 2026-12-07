@@ -345,7 +345,18 @@ async function out(f){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('تم الحفظ: '+name);return true;
 }
 $('saveOne').onclick=()=>out(S.fmt);
-$('saveBoth').onclick=async()=>{if(await out('h'))await out('v')};
+$('saveBoth').onclick=async()=>{
+ const bh=await render('h'),bv=await render('v'),L=[[bh,fname('h')],[bv,fname('v')]],wait=ms=>new Promise(r=>setTimeout(r,ms));
+ if(dl){let ok=0;for(const [b,n] of L){for(let t=0;t<3;t++){try{await dl.save({filename:n,data:b});ok++;break}catch(e){if(e&&e.code==='rate_limited'){await wait(1200);continue}if(e&&e.code==='declined'){toast('تم إلغاء الحفظ');return}t=9}}}
+  if(ok===2){toast('تم حفظ المقاسين');return}if(ok)return toast('تم حفظ مقاس واحد، اضغط حفظ هذا المقاس للآخر')}
+ const files=L.map(([b,n])=>new File([b],n,{type:'image/png'}));
+ if(navigator.canShare&&navigator.canShare({files})&&/Mobi|Android|iPhone|iPad/.test(navigator.userAgent)){try{await navigator.share({files});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(bh);a.download=L[0][1];document.body.appendChild(a);a.click();a.remove();
+ const btn=$('saveBoth'),lbl=btn.textContent;btn.textContent='اضغط لحفظ 9:16';btn.classList.add('pri');toast('تم حفظ 16:9، اضغط الزر مرة ثانية لحفظ 9:16');
+ const done=()=>{btn.textContent=lbl;btn.classList.remove('pri');btn.onclick=both};
+ btn.onclick=()=>{const a2=document.createElement('a');a2.href=URL.createObjectURL(bv);a2.download=L[1][1];document.body.appendChild(a2);a2.click();a2.remove();toast('تم حفظ المقاسين');done()};
+ setTimeout(()=>{if(btn.textContent!==lbl)done()},20000)};
+const both=$('saveBoth').onclick;
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
 // ---- start
 renderLines();sync();draw();
