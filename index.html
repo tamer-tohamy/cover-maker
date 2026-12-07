@@ -23,7 +23,7 @@ h1{font-size:20px;margin:0;font-weight:800}
 .wrap{max-width:1100px;margin:0 auto}
 .mon{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px max(3vw,14px) 10px;border-bottom:1px solid var(--line)}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
-.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.mrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mlab{font-size:13px;color:var(--mute);font-weight:700}.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
 .seg button{border:0;background:none;color:var(--mute);font:inherit;font-weight:700;padding:6px 12px;border-radius:7px;min-height:38px;cursor:pointer}
 .seg button.on{background:var(--red);color:#fff}
 .stage{display:flex;justify-content:center;background:#0d0d10;border-radius:12px;padding:8px}
@@ -72,7 +72,7 @@ small.note{color:var(--mute);font-size:13px}
 <section class="mon h" id="mon">
   <div class="bar">
     <div class="seg" id="fmt"><button data-f="h" class="on">16:9 يوتيوب</button><button data-f="v">9:16 ريلز</button></div>
-    <div class="seg" id="mode"><button data-m="img" class="on">تحريك الصورة</button><button data-m="txt">تحريك النص</button><button data-m="logo">تحريك الشعار</button></div>
+    <div class="mrow"><span class="mlab">تحريك:</span><div class="seg" id="mode"><button data-m="img" class="on">الصورة</button><button data-m="txt">النص</button><button data-m="top">اللوجو العلوي</button><button data-m="logo">الشعار السفلي</button></div></div>
   </div>
   <div class="stage"><canvas id="cv" width="1920" height="1080"></canvas></div>
   <p class="hint" id="hint">اسحب بإصبعك لتحريك الصورة، واستخدم إصبعين للتكبير والتصغير</p>
@@ -123,6 +123,8 @@ small.note{color:var(--mute);font-size:13px}
   <label class="f"><b>المكان</b><select data-k="topPos"><option value="l">أعلى اليسار</option><option value="c">أعلى الوسط</option><option value="r">أعلى اليمين</option></select></label>
   <label class="f"><b>الحجم</b><input type="range" min="40" max="320" step="1" data-k="topH"></label>
   <label class="f"><b>البعد عن الحافة العلوية</b><input type="range" min="0" max="400" step="1" data-k="topY"></label>
+  <label class="f"><b>تحريك اللوجو العلوي أفقيًا</b><input type="range" min="-1800" max="1800" step="1" data-fk="tx"></label>
+  <button class="btn" id="resetTop">إعادة اللوجو العلوي لمكانه</button>
   <label class="f"><b>الشفافية</b><input type="range" min="0.2" max="1" step="0.01" data-k="topOp"></label></div>
   <label class="chk"><input type="checkbox" data-k="logoOn">إظهار الشعار السفلي</label>
   <label class="f"><b>اختر الشعار السفلي</b></label><div class="picks" id="botPick"></div>
@@ -148,7 +150,7 @@ const FONTS=[['Anton',400],['Bebas Neue',400],['Montserrat',800],['Montserrat',6
 const fontLabel=i=>FONTS[i][0]+' '+FONTS[i][1];
 const STY={red:'شريط أحمر',box:'مستطيل أحمر',dark:'ظل غامق',none:'بدون'};
 const GEO={h:{W:1920,H:1080,bx:853,bw:945,cy:548},v:{W:1080,H:1920,bx:142,bw:848,bottom:1508}};
-const fdef=()=>({bx:0,by:0,bz:1,ox:0,oy:0,side:'r',bwk:1,lx:0,ly:0});
+const fdef=()=>({bx:0,by:0,bz:1,ox:0,oy:0,side:'r',bwk:1,lx:0,ly:0,tx:0,ty:0});
 const DEF={fmt:'h',lines:[{t:'HOW MANY',st:'red',sz:200,fill:true},{t:'INTELLIGENCE OPPORTUNITIES',st:'dark',sz:90,fill:true},{t:'ARE LOST IN A SEA OF DATA?',st:'dark',sz:90,fill:true}],
  tFont:0,align:'center',name:'LT. GEN. KAREN GIBSON',sub:'FORMER HEAD OF INTELLIGENCE\nCENTRAL COMMAND, USA',nFont:5,nSize:44,nSp:0.22,nBox:true,nAlign:'center',lgS:1,qDir:'ltr',
  quotes:false,logoOn:true,botSel:'echoes',topSel:'none',logo1:'TRENDING',logo2:'ECHOES',dark:12,grad:30,flip:false,fill:'blur',feather:true,topOn:true,topPos:'l',topH:70,topY:50,topOp:1,F:{h:fdef(),v:fdef()}};
@@ -285,7 +287,7 @@ function draw(){
  }
  const tI=S.topSel==='custom'?topImg:okI(PI[S.topSel]);
  if(tI&&S.topOn){const th=S.topH,tw=tI.width*th/tI.height,m=f==='h'?70:60;
-  const tx=S.topPos==='l'?m:S.topPos==='r'?W-m-tw:(W-tw)/2;ctx.globalAlpha=S.topOp;ctx.drawImage(tI,tx,S.topY,tw,th);ctx.globalAlpha=1}
+  const tx=S.topPos==='l'?m:S.topPos==='r'?W-m-tw:(W-tw)/2;ctx.globalAlpha=S.topOp;ctx.drawImage(tI,tx+(F.tx||0),S.topY+(F.ty||0),tw,th);ctx.globalAlpha=1}
 }
 let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw();save()})};
 // ---- UI binding
@@ -319,9 +321,10 @@ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PRE[b.da
 for(const [el,key] of [['topPick','topSel'],['botPick','botSel']])$(el).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;if(key==='topSel')S.topOn=true;else S.logoOn=true;sync();req()};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.t))};
 $('fmt').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.fmt=b.dataset.f;sync();req()};
-$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$('mode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('hint').textContent=mode==='img'?'اسحب بإصبعك لتحريك الصورة، واستخدم إصبعين للتكبير والتصغير':mode==='logo'?'اسحب بإصبعك لتحريك الشعار السفلي':'اسحب بإصبعك لتحريك العنوان والاسم معًا'};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$('mode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('hint').textContent=mode==='top'?'اسحب بإصبعك لتحريك اللوجو العلوي':mode==='img'?'اسحب بإصبعك لتحريك الصورة، واستخدم إصبعين للتكبير والتصغير':mode==='logo'?'اسحب بإصبعك لتحريك الشعار السفلي':'اسحب بإصبعك لتحريك العنوان والاسم معًا'};
 $('resetBg').onclick=()=>{Object.assign(S.F[S.fmt],{bx:0,by:0,bz:1});sync();req()};
 $('resetLogo').onclick=()=>{Object.assign(S.F[S.fmt],{lx:0,ly:0});S.lgS=1;sync();req()};
+$('resetTop').onclick=()=>{Object.assign(S.F[S.fmt],{tx:0,ty:0});S.topY=50;sync();req()};
 $('resetTxt').onclick=()=>{Object.assign(S.F[S.fmt],{ox:0,oy:0,bwk:1});sync();req()};
 $('resetAll').onclick=()=>{S=structuredClone(DEF);img=null;logoImg=null;topImg=null;keepLogos();renderLines();sync();req();toast('تمت إعادة الضبط')};
 function loadImg(file,cb){if(!file)return;const u=URL.createObjectURL(file),im=new Image();im.onload=()=>cb(im);im.onerror=()=>toast('تعذر فتح الصورة');im.src=u}
@@ -337,7 +340,7 @@ const P=new Map();let pinch0=0,z0=1;
 const k=()=>cv.width/cv.getBoundingClientRect().width;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){const[a,b]=[...P.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);z0=S.F[S.fmt].bz}});
 cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const F=S.F[S.fmt];
- if(P.size===1){const dx=(e.clientX-p.x)*k(),dy=(e.clientY-p.y)*k();if(mode==='img'){F.bx+=S.flip?-dx:dx;F.by+=dy}else if(mode==='logo'){F.lx+=dx;F.ly+=dy}else{F.ox+=dx;F.oy+=dy}}
+ if(P.size===1){const dx=(e.clientX-p.x)*k(),dy=(e.clientY-p.y)*k();if(mode==='img'){F.bx+=S.flip?-dx:dx;F.by+=dy}else if(mode==='logo'){F.lx+=dx;F.ly+=dy}else if(mode==='top'){F.tx=(F.tx||0)+dx;F.ty=(F.ty||0)+dy}else{F.ox+=dx;F.oy+=dy}}
  p.x=e.clientX;p.y=e.clientY;
  if(P.size===2&&mode==='img'){const[a,b]=[...P.values()];F.bz=Math.min(4,Math.max(.2,z0*Math.hypot(a.x-b.x,a.y-b.y)/pinch0))}
  req()});
